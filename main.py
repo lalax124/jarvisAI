@@ -1,16 +1,18 @@
 import webbrowser
-import win32com.client
+from gtts import gTTs
 import speech_recognition as sr
 import time
 import os
 import sys
 from PyQt5.QtWidgets import QApplication, QLabel, QMainWindow, QLineEdit, QPushButton, QVBoxLayout, QWidget
 
-speaker = win32com.client.Dispatch("SAPI.SpVoice")
+tts = gTTS(text=str(input("Enter your name: ")), lang="en", slow=False)
 
 def speak(text):
     """Speaks the given text using the computer's voice."""
-    speaker.Speak(text)
+    tts = gTTS(text=text, lang="en", slow=False)
+    tts.save("output.mp3")
+    os.system("start output.mp3")
 
 def takeCommand():
     """Takes audio input from the microphone and returns the recognized text."""
@@ -173,7 +175,7 @@ if __name__ == "__main__":
     else:
         speak("Hello, I am Poku. How can I help you?")
 
-    while True (1):
+    while True :
         query = takeCommand()
         if query:
             if "how are you" in query:
@@ -195,3 +197,4 @@ if __name__ == "__main__":
             else:
                 speak(f"You said: {query}")
         time.sleep(1)
+
