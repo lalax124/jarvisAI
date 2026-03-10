@@ -1,0 +1,51 @@
+import win32com.client
+import speech_recognition as sr
+import time
+
+speaker = win32com.client.Dispatch("SAPI.SpVoice")
+
+def speak(text):
+    """Speaks the given text using the computer's voice."""
+    speaker.Speak(text)
+
+def takeCommand():
+    """Takes audio input from the microphone and returns the recognized text."""
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.pause_threshold = 1  # Increased pause threshold for better recognition
+        r.adjust_for_ambient_noise(source, duration=1)  # Adjust for ambient noise
+        audio = r.listen(source, timeout=5, phrase_time_limit=5) # Added timeout and phrase time limit
+        
+    try:
+        print("Recognizing...")
+        query = r.recognize_google(audio, language="en-in")
+        print(f"User said: {query}\n")
+        return query.lower()  # Convert to lowercase for easier processing
+    except sr.UnknownValueError:
+        print("Sorry, I did not hear you correctly.")
+        speak("Sorry, I did not hear you correctly.")
+        return ""
+    except sr.RequestError as e:
+        print(f"Could not request results from Google Speech Recognition service; {e}")
+        speak("Sorry, there was an error with the speech recognition service.")
+        return ""
+    except sr.WaitTimeoutError:
+        print("Listening timed out")
+        speak("Sorry, I didn't hear anything.")
+        return ""
+
+if __name__ == "__main__":
+    speak("Hello, I am Jarvis. How can I help you?")
+    while True:
+        query = takeCommand()
+        if query:
+            if "exit" in query or "quit" in query or "stop" in query:
+                speak("Goodbye!")
+                break
+            else:
+                speak(f"You said: {query}")
+                # Add your logic here to process the user's query
+                # For example, you could call functions based on the query
+                # or integrate with the demorun.py file's functionality.
+        time.sleep(1) # Add a small delay to prevent rapid looping
